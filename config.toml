@@ -1,0 +1,27 @@
+# Every setting of the analysis lives here. Nothing in this file was tuned on
+# the test split.
+
+[source]
+# The six trained models come from the polyp-segmentation project, cloned and
+# trained next to this folder. Its code (model, data loading, Dice) is imported
+# from there, not copied, so both projects score masks with the same function.
+polyp_repo = "../polyp-segmentation"
+polyp_config = "config.toml"      # relative to polyp_repo; supplies data path, md5, model widths,
+                                  # the 0.5 probability threshold and the failure cut-off (Dice < 0.5)
+runs_root = "runs"                # relative to polyp_repo
+published_results = "results/results.json"   # relative to polyp_repo
+dice_match_tolerance = 0.002      # each model's mean test Dice recomputed here must match the published value this closely
+
+[predict]
+device = "mps"                    # "mps" | "cuda" | "cpu"
+batch_size = 16
+
+[analysis]
+reference_score = "mean_confidence"   # the plain baseline every other score is compared with; named before any result
+flag_budget = 0.20                # fraction of images sent for human review; cut-off set on VALIDATION scores
+max_flag_fraction = 0.90          # the review curve runs from 0% to this fraction of images flagged
+flag_fraction_points = 19
+n_bootstrap = 1000
+bootstrap_seed = 0
+ci_level = 0.95
+example_run = "dice_bce_s0"       # model shown in the scatter figure; fixed in advance
